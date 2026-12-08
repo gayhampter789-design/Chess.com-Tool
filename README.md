@@ -1,26 +1,55 @@
-# ♟ ChessVision
+# ♟ ChessVision v2
 
-> Real-time Stockfish engine overlay for chess.com — best-move arrows, eval bar, multi-PV analysis lines, and optional auto-move with human-realistic timing.
+> Premium Stockfish engine overlay for chess.com — real-time arrows, eval bar, sparkline eval history, move quality badges, tabbed settings panel, and full opponent analysis.
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)
 ![Tampermonkey](https://img.shields.io/badge/Tampermonkey-required-blue.svg)
 ![Chess.com](https://img.shields.io/badge/works%20on-chess.com-brightgreen.svg)
 ![Engine](https://img.shields.io/badge/engine-Stockfish%20via%20Lichess-orange.svg)
+![Version](https://img.shields.io/badge/version-2.0.0-blue.svg)
+
+---
+
+## What's New in v2
+
+| Change | Detail |
+|---|---|
+| **Opponent analysis fixed** | Arrows + eval now update on *every* board state change, including after the opponent moves — piece-placement diff instead of full FEN cache |
+| **MutationObserver** | Board watched event-driven (sub-100ms response) with polling as fallback; no more missed moves |
+| **Tabbed panel** | ANALYSIS and SETTINGS tabs; minimizable to a slim header bar |
+| **Eval sparkline** | Rolling eval history chart (last 36 positions) colored green/red above/below zero |
+| **Move quality badges** | 💥 blunder · ⚠️ mistake · ? inaccuracy · ✓ solid — based on eval swing per position |
+| **Piece icons** | Move list shows unicode piece glyphs pulled live from the board |
+| **Depth display** | Shows Lichess cloud eval depth per analysis |
+| **Latency tracker** | Footer shows API response time in ms |
+| **Speed presets** | 🐢 turtle / 👤 human / ⚡ fast for auto-move timing |
+| **New hotkeys** | W = arrows toggle · Tab = switch panel tab |
 
 ---
 
 ## Features
 
-| Feature | Details |
-|---|---|
-| **Best-move arrows** | Top 3 engine candidates drawn as color-coded SVG arrows directly on the board |
-| **Eval bar** | Live centipawn / forced-mate score with a visual white/black bar |
-| **Multi-PV panel** | Floating draggable panel shows top 3 moves with their scores |
-| **Auto-move** | Optionally plays the best move automatically — with randomized human-looking delays |
-| **Hotkeys** | `E` toggle engine · `A` toggle auto-move |
-| **Persistent settings** | On/off state survives page reloads via GM storage |
-| **SPA-aware** | MutationObserver re-injects the arrow overlay after chess.com's React re-renders |
-| **Zero external dependencies** | Engine calls go to [Lichess Cloud Eval API](https://lichess.org/api#tag/Analysis) — no WASM bundle, no extra install |
+```
+┌─────────────────────────────────────┐
+│ ♟ CHESSVISION  v2.0        [─] [◉] │
+├──────────────┬──────────────────────┤
+│  ANALYSIS    │  SETTINGS            │  ← tabs
+├──────────────┴──────────────────────┤
+│  ● ————————————————  WHITE TO MOVE  │  ← turn indicator
+│                                     │
+│  WHITE    +1.42    BLACK            │
+│  █████████████░░░░░░░░░░░░░░░░░░░  │  ← eval bar
+│               depth 42              │
+│                                     │
+│  ● ♙  E2 → E4          +0.42       │  ← best (green arrow)
+│  ● ♙  D2 → D4          +0.31       │  ← 2nd  (orange arrow)
+│  ● ♘  G1 → F3          +0.28       │  ← 3rd  (red arrow)
+│                                     │
+│  ▁▂▃▄▅▆▇▆▅▄▅▆▇▆▅▆▇█▇▆  eval hist  │  ← sparkline
+│                                     │
+│  ● ⚡ your move              124ms  │  ← footer
+└─────────────────────────────────────┘
+```
 
 ---
 
@@ -36,56 +65,56 @@
 
 ### 2. Install ChessVision
 
-**Option A — one-click (after release):**
+**One-click install** — click `chessvision.user.js` → View Raw → Tampermonkey prompts install.
 
-Click the raw `chessvision.user.js` file in this repo → Tampermonkey will auto-detect it and prompt you to install.
+**Manual** — Tampermonkey dashboard → Create new script → paste contents → Save.
 
-**Option B — manual:**
+### 3. Play
 
-1. Open Tampermonkey dashboard → **Create new script**
-2. Paste the contents of `chessvision.user.js`
-3. Save (`Ctrl+S`)
-
-### 3. Go to chess.com
-
-Navigate to any game: `chess.com/game/live/...` or `chess.com/play/...`
-
-The panel will appear in the top-right corner.
+Navigate to any chess.com game. The panel appears top-right automatically.
 
 ---
 
-## Usage
-
-### Panel Controls
+## Settings Tab
 
 ```
-┌─────────────────────────────┐
-│ ♟ ChessVision          drag │
-├─────────────────────────────┤
-│ Engine              [ ON ]  │
-│ Auto-Move           [OFF]   │
-│ ▓▓▓▓▓▓▓▓░░░░░░░░░░░░░░░░░  │  ← eval bar
-│ eval: +0.42                 │
-│ ● E2E4              +0.42   │  ← best move (green arrow)
-│ ● D2D4              +0.31   │  ← 2nd (orange arrow)
-│ ● G1F3              +0.28   │  ← 3rd (red arrow)
-│ ⚡ your move                │
-└─────────────────────────────┘
+┌─────────────────────────────────────┐
+│  ANALYSIS LINES                     │
+│  [ 1 ]  [ 2 ]  [ 3 ]               │
+│                                     │
+│  AUTO-MOVE SPEED                    │
+│  [ 🐢 ]  [ 👤 ]  [ ⚡ ]            │
+│                                     │
+│  Engine        [ ON ]               │
+│  Auto-Move     [OFF]                │
+│  Show Arrows   [ ON ]               │
+│                                     │
+│  HOTKEYS                            │
+│  [E] engine  [A] auto-move          │
+│  [W] arrows  [Tab] switch tab       │
+└─────────────────────────────────────┘
 ```
 
-### Keyboard Shortcuts
+---
+
+## Hotkeys
 
 | Key | Action |
 |---|---|
 | `E` | Toggle engine on/off |
 | `A` | Toggle auto-move on/off |
+| `W` | Toggle arrow overlay |
+| `Tab` | Switch panel tab (Analysis ↔ Settings) |
 
-### Move Notation
+---
 
-Moves are displayed in **UCI long algebraic** format:
-- `E2E4` = e-pawn two squares forward
-- `G1F3` = knight to f3
-- `E7E8Q` = pawn promotes to queen
+## How the Opponent Fix Works
+
+**v1 problem:** FEN cache compared the full FEN string including side-to-move character. When `detectSideToMove()` failed (returned `null` → defaulted to `'w'`), the FEN after black's move looked identical to before — cache hit, no re-analysis.
+
+**v2 fix:** Cache key is now `fen.split(' ')[0]` — the piece-placement field only. Any piece movement on the board, by either player, busts the cache and triggers fresh analysis. The engine always returns the best move for whoever's turn it is in the full FEN, so arrows correctly show *the opponent's best reply* when it's their turn.
+
+Additionally, a `MutationObserver` on the board element fires within ~120ms of any piece moving, so analysis starts almost immediately rather than waiting for the next poll tick.
 
 ---
 
@@ -95,50 +124,18 @@ Edit the `CFG` block at the top of the script:
 
 ```javascript
 const CFG = {
-    engineUrl:      'https://lichess.org/api/cloud-eval',
-    multiPv:        3,          // number of candidate moves to show (1–5)
-    pollMs:         600,        // how often to re-check the board (ms)
-    autoMoveDelay:  { min: 280, max: 920 },  // random delay range for auto-move (ms)
-    promoteTo:      'q',        // auto-promote to: q r b n
-    arrowColors:    ['#00e676', '#ffab00', '#ff5252'],  // best → 3rd move colors
-    arrowOpacity:   0.82,
-    arrowWidthPct:  0.13,       // arrow thickness as fraction of one square
-    evalMax:        800,        // centipawns that fill the bar 100%
+    engineUrl:     'https://lichess.org/api/cloud-eval',
+    pollMs:        500,          // fallback poll interval (ms)
+    debounceMs:    120,          // MutationObserver debounce (ms)
+    autoMoveDelay: { min: 310, max: 870 },  // human preset range
+    promoteTo:     'q',          // auto-promote piece
+    arrowColors:   ['#00e676', '#ffab00', '#f44336'],
+    arrowOpacity:  0.85,
+    arrowWidthPct: 0.13,         // arrow thickness as fraction of square
+    evalClip:      700,          // centipawns → 100% bar
+    sparklineLen:  36,           // positions in history chart
 };
 ```
-
----
-
-## How It Works
-
-```
-chess.com board
-     │
-     │  FEN extracted via:
-     │  1. board.game.getFEN()      ← chess.com game object (fastest)
-     │  2. board._game.getFEN()     ← internal property fallback
-     │  3. window.liveClient.game   ← live game client fallback
-     │  4. DOM piece parsing        ← brute-force fallback
-     │
-     ▼
-Lichess Cloud Eval API
-  GET /api/cloud-eval?fen=...&multiPv=3
-  → returns top N moves with centipawn scores
-     │
-     ├─→ SVG arrows injected as absolute overlay on the board element
-     ├─→ Eval bar + move list updated in floating panel
-     └─→ Auto-move: simulates mousedown/mouseup at the correct pixel coords
-         with a randomized 280–920 ms human-looking delay
-```
-
-**Why Lichess?**
-- Lichess maintains a massive pre-computed cloud evaluation database (billions of positions)
-- No WASM engine to load — responses come back in ~100ms for most common positions
-- Free, no auth required, CORS-friendly via `GM_xmlhttpRequest`
-
-**Limitations:**
-- Very rare or deeply unusual positions may not be in Lichess's cloud database — the panel will show "no cloud eval" for those
-- Chess.com occasionally updates their internal game object API; if FEN extraction breaks, it falls back to DOM parsing (slightly less accurate for en passant / castling rights)
 
 ---
 
@@ -146,7 +143,7 @@ Lichess Cloud Eval API
 
 ```
 chessvision/
-├── chessvision.user.js    ← main script (install this)
+├── chessvision.user.js    ← install this in Tampermonkey
 ├── README.md
 ├── LICENSE
 └── .gitignore
@@ -156,16 +153,16 @@ chessvision/
 
 ## Contributing
 
-Pull requests welcome. If chess.com updates their internal API and the FEN extraction breaks, please open an issue with:
-- The URL of the page where it failed
-- Browser + Tampermonkey version
-- Console errors (F12 → Console)
+Issues and PRs welcome. If chess.com updates their internal API and FEN extraction breaks, open an issue with:
+- Page URL
+- Browser + Tampermonkey version  
+- F12 Console errors
 
 ---
 
 ## Disclaimer
 
-This tool is provided for **educational and personal use only**. Using engine assistance in rated games violates chess.com's Terms of Service and ruins the experience for your opponents. The author takes no responsibility for account bans or other consequences. Play at your own risk.
+For educational and personal use only. Engine assistance in rated games violates chess.com's Terms of Service. Use at your own risk.
 
 ---
 
